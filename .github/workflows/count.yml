@@ -1,0 +1,56 @@
+# Counts what people say of each app, and publishes the one list Crumpet Fetch reads.
+#
+# * A pull request: does the counting still do what it should?
+# * Every hour, and on a change to main: count, and publish the list.
+name: Count
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "43 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: count-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the counting
+        run: python3 scripts/count_test.py
+
+  publish:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Count what people have said
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/count.py "$RUNNER_TEMP/works-with.json"
+      - name: Publish the list
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          work="$RUNNER_TEMP/published"
+          mkdir -p "$work" && cd "$work"
+          git init -q -b published
+          cp "$RUNNER_TEMP/works-with.json" works-with.json
+          printf '%s\n' "The list Crumpet Fetch reads, counted from the issues of this repository. Do not edit it here." > README.md
+          git add works-with.json README.md
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "What people say as of $(date -u +%F)"
+          # One commit, replaced each time: the branch is an output, not a history.
+          git push -q --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" published
