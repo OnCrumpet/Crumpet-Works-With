@@ -44,6 +44,11 @@ jobs:
       issues: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # An answer seldom comes alone. The runs others start meanwhile wait as one, so that a
+      # busy hour stays within the thousand questions GitHub answers a workflow.
+      - name: Wait for more answers
+        if: github.event_name == 'issues' || github.event_name == 'issue_comment'
+        run: sleep 240
       - name: Count what people have said
         env:
           GH_TOKEN: ${{ github.token }}
