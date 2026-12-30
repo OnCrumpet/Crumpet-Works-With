@@ -1,13 +1,19 @@
 # Counts what people say of each app, and publishes the one list Crumpet Fetch reads.
 #
 # * A pull request: does the counting still do what it should?
-# * Every hour, and on a change to main: count, and publish the list.
+# * An answer, given or taken back, and a change to main: count, and publish the list.
+# * On a schedule too, for what these missed. (GitHub starts a scheduled run when it has
+#   room: one asked for every hour came every six to eight in December 2026.)
 name: Count
 
 on:
   pull_request:
   push:
     branches: [main]
+  issues:
+    types: [opened, edited, deleted, locked, unlocked, transferred]
+  issue_comment:
+    types: [created, edited, deleted]
   schedule:
     - cron: "43 * * * *"
   workflow_dispatch:
@@ -17,7 +23,9 @@ permissions:
 
 concurrency:
   group: count-${{ github.ref }}
-  cancel-in-progress: true
+  # One counts and one waits, however many answers come: the one that waits counts them all.
+  # (Stopped by each new one, a busy hour would publish nothing.)
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:

@@ -112,11 +112,16 @@ def tally(posts):
 def places(issues):
     """The issue answers about each app go to: the first that is named after it and can still
     be written on."""
-    found = {}
+    found, opened = {}, {}
     for issue in sorted(issues, key=lambda issue: issue["number"]):
         app = (issue.get("title") or "").strip()
-        if is_app(app) and not issue.get("locked"):
-            found.setdefault(app.lower(), (app, issue["number"]))
+        if not is_app(app) or issue.get("locked") or app.lower() in found:
+            continue
+        # (As with answers: one account does not fill the list.)
+        who = (issue.get("user") or {}).get("id")
+        opened[who] = opened.get(who, 0) + 1
+        if opened[who] <= MOST:
+            found[app.lower()] = (app, issue["number"])
     return found
 
 

@@ -50,6 +50,10 @@ class Count(unittest.TestCase):
         found = listed([], many + [said(2, "tv-remote: yes")])["apps"]
         self.assertEqual(len(found), MOST + 1)
         self.assertIn("github:a/b699", [app["app"] for app in found], "the newest are the ones kept")
+        # Nor with issues that hold no answer.
+        empty = [opened(n + 1, title=f"github:a/b{n}", who=1) for n in range(700)]
+        found = listed(empty + [opened(900, who=2)], [])["apps"]
+        self.assertEqual((len(found), found[0]["issue"]), (MOST + 1, 900))
 
     def test_only_a_person_and_only_the_known_form(self):
         self.assertEqual(rows(said(1, "tv-remote: yes", kind="Bot")), [])

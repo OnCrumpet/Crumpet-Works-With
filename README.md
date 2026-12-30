@@ -12,7 +12,7 @@ your answer here for you. (That is coming in a later version: no release has it 
 
 1. Each app has an issue, named after its listing (`fdroid:org.example.sofa`). An answer is a
    comment on it, under the GitHub name of whoever gave it.
-2. Every hour, [`scripts/count.py`](scripts/count.py) counts each person's latest answer for each
+2. Within minutes, as a rule, [`scripts/count.py`](scripts/count.py) counts each person's latest answer for each
    app and kind of device.
 3. The counts are published as one file,
    [`works-with.json`](https://raw.githubusercontent.com/OnCrumpet/Crumpet-Works-With/published/works-with.json).
@@ -48,7 +48,7 @@ package manager: their names can be private.
 ## Taking an answer back
 
 In Crumpet Market, answer "Haven't tried". By hand, send one without an answer. It no longer counts
-from the next hour on, and Crumpet Market shows that within a day or so.
+from the next count on, and Crumpet Market shows that within a day or so.
 
 That leaves what you wrote before where it was. To remove it too, delete all your comments about
 the app. The first answer about an app is the issue itself, which only the maintainers can delete:
